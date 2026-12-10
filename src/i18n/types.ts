@@ -8,6 +8,10 @@ export interface TranslationKeys {
     videoCount_one?: string;
     videoCount_other: string;
   };
+  settings: {
+    title: string;
+    language: string;
+  };
   player: {
     playbackError: string;
     errorMessage: string;

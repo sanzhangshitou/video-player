@@ -18,7 +18,7 @@ import { useLibrary } from '../context/LibraryContext';
 import { formatFileSize } from '../utils/format';
 import FolderCard from '../components/FolderCard';
 import EmptyState from '../components/EmptyState';
-import { RefreshIcon } from '../components/icons';
+import { RefreshIcon, SettingsIcon } from '../components/icons';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 
@@ -42,6 +42,10 @@ export default function HomeScreen() {
     },
     [navigation],
   );
+
+  const handleSettingsPress = useCallback(() => {
+    navigation.navigate('Settings');
+  }, [navigation]);
 
   const renderItem = useCallback(
     ({ item }: { item: VideoFolder }) => (
@@ -75,17 +79,30 @@ export default function HomeScreen() {
                 })}
           </Text>
         </View>
-        <Pressable
-          onPress={refresh}
-          style={({ pressed }) => [
-            styles.refreshButton,
-            pressed && styles.pressed,
-          ]}
-          accessibilityRole="button"
-          accessibilityLabel={t('empty.scanAgain')}
-        >
-          <RefreshIcon size={17} color={Colors.textSecondary} />
-        </Pressable>
+        <View style={styles.headerActions}>
+          <Pressable
+            onPress={handleSettingsPress}
+            style={({ pressed }) => [
+              styles.iconButton,
+              pressed && styles.pressed,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel={t('settings.title')}
+          >
+            <SettingsIcon size={18} color={Colors.textSecondary} />
+          </Pressable>
+          <Pressable
+            onPress={refresh}
+            style={({ pressed }) => [
+              styles.iconButton,
+              pressed && styles.pressed,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel={t('empty.scanAgain')}
+          >
+            <RefreshIcon size={17} color={Colors.textSecondary} />
+          </Pressable>
+        </View>
       </View>
 
       <FlatList
@@ -147,7 +164,12 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     marginTop: 3,
   },
-  refreshButton: {
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  iconButton: {
     width: 38,
     height: 38,
     borderRadius: 19,

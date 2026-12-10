@@ -51,6 +51,8 @@ After adding native dependencies, run `pod install` in the `ios/` directory.
 
 The app auto-detects system language via `react-native-localize`. If detection fails, it falls back to `en`.
 
+The user can override the language from the Settings screen (Home header → gear icon). The choice is persisted in AsyncStorage under `@noir/language`, restored in `App.tsx` before the UI renders, and applied immediately via `setLanguage()` from `src/i18n/index.ts`. Language options live in `src/i18n/languages.ts`.
+
 `src/i18n/index.ts` initializes the global i18next instance. `App.tsx` wraps the tree with `<I18nextProvider i18n={i18n}>`.
 
 **Ref pattern for `t` in hooks:** The `useTranslation()` `t` function can change reference during initialization. In `useLocalVideos`, `t` is stored in a `tRef` (not put into `useCallback` dependencies) to prevent infinite re-renders. Always use this pattern when passing `t` into async callbacks inside hooks.
@@ -63,7 +65,7 @@ Format utilities (`formatDuration`, `formatFileSize`, `formatDate`) accept an op
 
 ## Testing
 
-Tests mock native modules via `__mocks__/` (auto-loaded by Jest). Three mocks exist: `react-native-fs`, `react-native-video`, `react-native-localize`.
+Tests mock native modules via `__mocks__/` (auto-loaded by Jest). Four mocks exist: `react-native-fs`, `react-native-video`, `react-native-localize`, `@react-native-async-storage/async-storage`.
 
 `jest.config.js` includes an explicit `transformIgnorePatterns` whitelist — any new dependency using ES modules must be added there.
 
@@ -94,7 +96,7 @@ npx jest --testPathPattern="format"
 ## File dependencies to safe-transpile
 
 These packages use ES module syntax and must appear in both `jest.config.js` `transformIgnorePatterns` and Metro's default config (which already handles RN packages):
-`i18next`, `react-i18next`, `react-native-localize`
+`i18next`, `react-i18next`, `react-native-localize`, `@react-native-async-storage/async-storage`
 
 ## Android native resources
 

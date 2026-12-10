@@ -7,6 +7,10 @@
   "folder": {
     "videoCount_other": "{{count}} 部影片"
   },
+  "settings": {
+    "title": "設定",
+    "language": "語言"
+  },
   "player": {
     "playbackError": "播放錯誤",
     "errorMessage": "無法播放 \"{{name}}\"。\n檔案可能已損壞或格式不受支援。",

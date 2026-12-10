@@ -7,6 +7,10 @@
   "folder": {
     "videoCount_other": "동영상 {{count}}개"
   },
+  "settings": {
+    "title": "설정",
+    "language": "언어"
+  },
   "player": {
     "playbackError": "재생 오류",
     "errorMessage": "\"{{name}}\"을(를) 재생할 수 없습니다.\n파일이 손상되었거나 지원되지 않는 형식일 수 있습니다.",

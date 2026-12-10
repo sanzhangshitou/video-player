@@ -249,6 +249,38 @@ export function SunIcon({ size = 20, color = Colors.textPrimary }: IconProps) {
   );
 }
 
+export function SettingsIcon({
+  size = 20,
+  color = Colors.textPrimary,
+}: IconProps) {
+  return (
+    <View style={[styles.center, { width: size, height: size }]}>
+      {RAY_ANGLES.map(angle => (
+        <View
+          key={angle}
+          style={{
+            position: 'absolute',
+            width: Math.max(2, size * 0.13),
+            height: size * 0.26,
+            borderRadius: 1,
+            backgroundColor: color,
+            transform: [{ rotate: angle }, { translateY: -size * 0.4 }],
+          }}
+        />
+      ))}
+      <View
+        style={{
+          width: size * 0.6,
+          height: size * 0.6,
+          borderRadius: size * 0.3,
+          borderWidth: Math.max(1.6, size * 0.09),
+          borderColor: color,
+        }}
+      />
+    </View>
+  );
+}
+
 export function SpeakerIcon({
   size = 20,
   color = Colors.textPrimary,

@@ -7,6 +7,10 @@
   "folder": {
     "videoCount_other": "{{count}} 本の動画"
   },
+  "settings": {
+    "title": "設定",
+    "language": "言語"
+  },
   "player": {
     "playbackError": "再生エラー",
     "errorMessage": "\"{{name}}\" を再生できません。\nファイルが破損しているか、サポートされていない形式の可能性があります。",

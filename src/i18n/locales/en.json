@@ -8,6 +8,10 @@
     "videoCount_one": "{{count}} video",
     "videoCount_other": "{{count}} videos"
   },
+  "settings": {
+    "title": "Settings",
+    "language": "Language"
+  },
   "player": {
     "playbackError": "Playback Error",
     "errorMessage": "Unable to play \"{{name}}\".\nThe file may be corrupted or in an unsupported format.",
