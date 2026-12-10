@@ -1,97 +1,139 @@
-# Auto-detect text files and normalize line endings to LF
-*          text=auto eol=lf
+# Normalize text files to LF in the repository.
+* text=auto eol=lf
 
 # --- Source code ---
-*.ts       text eol=lf diff=typescript
-*.tsx      text eol=lf diff=typescript
-*.js       text eol=lf
-*.jsx      text eol=lf
-*.json     text eol=lf
-*.md       text eol=lf
-*.css      text eol=lf
-*.yaml     text eol=lf
-*.yml      text eol=lf
-*.xml      text eol=lf
-
-# --- Ruby / CocoaPods ---
-Gemfile      text eol=lf
-Gemfile.lock text eol=lf
-Podfile      text eol=lf
-Podfile.lock text eol=lf
-*.podspec    text eol=lf
-*.rb         text eol=lf
-
-# --- Native Android ---
-*.java      text eol=lf diff=java
-*.kt        text eol=lf diff=kotlin
-*.kts       text eol=lf diff=kotlin
-*.gradle    text eol=lf
-*.pro       text eol=lf
-*.keystore  binary -text
-*.apk       binary -text
-*.aab       binary -text
-
-# --- Native iOS ---
-*.h         text eol=lf
-*.m         text eol=lf
-*.mm        text eol=lf
-*.swift     text eol=lf diff=swift
-*.plist     text eol=lf
-*.xcconfig  text eol=lf
-*.pbxproj   text eol=lf
-*.xcworkspacedata text eol=lf
-*.entitlements text eol=lf
-*.storyboard binary
-*.xib       binary
-*.png       binary -text
-*.jpg       binary -text
-*.jpeg      binary -text
-*.gif       binary -text
-*.ico       binary -text
-*.pdf       binary -text
-*.ttf       binary -text
-*.otf       binary -text
-*.a         binary -text
-*.dylib     binary -text
-*.framework binary -text
-*.xcassets  binary -text
-*.xcarchive binary -text
-
-# --- Bundle / Metro ---
-*.jsbundle  binary -text
+*.ts          text eol=lf diff=typescript
+*.tsx         text eol=lf diff=typescript
+*.js          text eol=lf
+*.jsx         text eol=lf
+*.json        text eol=lf
+*.jsonc       text eol=lf
+*.md          text eol=lf
+*.css         text eol=lf
+*.scss        text eol=lf
+*.html        text eol=lf
+*.yaml        text eol=lf
+*.yml         text eol=lf
+*.xml         text eol=lf
+*.svg         text eol=lf
+*.toml        text eol=lf
+*.ini         text eol=lf
+*.txt         text eol=lf
 
 # --- Shell scripts ---
-*.sh        text eol=lf
-*.bash      text eol=lf
-*.zsh       text eol=lf
+*.sh          text eol=lf
+*.bash        text eol=lf
+*.zsh         text eol=lf
+*.fish        text eol=lf
 
-# --- Git files ---
-.gitattributes text eol=lf
-.gitignore      text eol=lf
-.gitmodules     text eol=lf
-.editorconfig   text eol=lf
+# --- Windows scripts ---
+*.bat         text eol=crlf
+*.cmd         text eol=crlf
+*.ps1         text eol=crlf
+
+# --- Ruby / CocoaPods ---
+Gemfile       text eol=lf
+Gemfile.lock  text eol=lf
+Podfile       text eol=lf
+Podfile.lock  text eol=lf
+*.podspec     text eol=lf
+*.rb          text eol=lf
+
+# --- Android ---
+*.java        text eol=lf diff=java
+*.kt          text eol=lf diff=kotlin
+*.kts         text eol=lf diff=kotlin
+*.gradle      text eol=lf
+*.pro         text eol=lf
+*.properties  text eol=lf
+*.keystore    binary -text
+*.jks         binary -text
+*.apk         binary -text
+*.aab         binary -text
+*.jar         binary -text
+*.class       binary -text
+*.dex         binary -text
+*.hprof       binary -text
+
+# --- iOS ---
+*.h           text eol=lf
+*.m           text eol=lf
+*.mm          text eol=lf
+*.swift       text eol=lf diff=swift
+*.plist       text eol=lf
+*.strings     text eol=lf
+*.xcconfig    text eol=lf
+*.entitlements text eol=lf
+*.pbxproj     text eol=lf
+*.xcscheme    text eol=lf
+*.xcworkspacedata text eol=lf
+*.storyboard  text eol=lf
+*.xib         text eol=lf
+*.p12         binary -text
+*.cer         binary -text
+*.mobileprovision binary -text
+*.provisionprofile binary -text
+
+# --- Images / media ---
+*.png         binary -text
+*.jpg         binary -text
+*.jpeg        binary -text
+*.gif         binary -text
+*.ico         binary -text
+*.webp        binary -text
+*.heic        binary -text
+*.avif        binary -text
+*.pdf         binary -text
+*.ttf         binary -text
+*.otf         binary -text
+*.woff        binary -text
+*.woff2       binary -text
+*.mp3         binary -text
+*.m4a         binary -text
+*.aac         binary -text
+*.wav         binary -text
+*.flac        binary -text
+*.mp4         binary -text
+*.m4v         binary -text
+*.mov         binary -text
+*.webm        binary -text
+*.mkv         binary -text
+*.zip         binary -text
+*.gz          binary -text
+*.7z          binary -text
+*.a           binary -text
+*.dylib       binary -text
+*.so          binary -text
+*.ipa         binary -text
+
+# --- Bundles ---
+*.jsbundle    binary -text
+android/app/src/main/assets/index.android.bundle binary -text
 
 # --- Lock files ---
-yarn.lock   text eol=lf
-package-lock.json text eol=lf
+package-lock.json text eol=lf linguist-generated=true
+yarn.lock         text eol=lf linguist-generated=true
+pnpm-lock.yaml    text eol=lf linguist-generated=true
+*.lock            text eol=lf linguist-generated=true
 
-# --- Config files ---
-.eslintrc*  text eol=lf
-.prettierrc* text eol=lf
+# --- Git / tooling config ---
+.gitattributes text eol=lf
+.gitignore     text eol=lf
+.gitmodules    text eol=lf
+.editorconfig  text eol=lf
+.prettierignore text eol=lf
+.eslintignore  text eol=lf
+.eslintrc*     text eol=lf
+.prettierrc*   text eol=lf
 .browserslistrc text eol=lf
-.jestrc*    text eol=lf
-*.config.js text eol=lf
-*.config.ts text eol=lf
+.jestrc*       text eol=lf
+tsconfig*.json text eol=lf
+*.config.js    text eol=lf
+*.config.ts    text eol=lf
 metro.config.js text eol=lf
 babel.config.js text eol=lf
 
-# --- Generated assets (Android) ---
-android/app/src/main/assets/index.android.bundle binary -text
-
-# --- Generators ---
-Dockerfile   text eol=lf
+# --- Build tooling ---
+Dockerfile    text eol=lf
 .dockerignore text eol=lf
-Makefile     text eol=lf
-
-# --- Graph / lock files ---
-*.lock  binary -text linguist-generated=true
+Makefile      text eol=lf
