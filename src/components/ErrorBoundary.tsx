@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors } from '../theme/colors';
 
 interface ErrorBoundaryProps {
@@ -58,13 +58,16 @@ function ErrorBoundaryView({
       <Text style={styles.message}>
         {message ?? t('errorBoundary.fallbackMessage')}
       </Text>
-      <TouchableOpacity
-        style={styles.button}
+      <Pressable
+        style={({ pressed }) => [
+          styles.button,
+          pressed && styles.buttonPressed,
+        ]}
         onPress={onReset}
-        activeOpacity={0.8}
+        accessibilityRole="button"
       >
         <Text style={styles.buttonText}>{t('errorBoundary.tryAgain')}</Text>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 }
@@ -99,6 +102,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
     paddingVertical: 13,
     borderRadius: 24,
+    borderCurve: 'continuous',
+  },
+  buttonPressed: {
+    opacity: 0.8,
   },
   buttonText: {
     color: Colors.textPrimary,

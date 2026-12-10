@@ -1,24 +1,26 @@
 import { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useTranslation } from 'react-i18next';
-import type { VideoItem } from '../types/video';
 import { Colors } from '../theme/colors';
-import { formatDate, formatDuration, formatFileSize } from '../utils/format';
 import { PlayIcon } from './icons';
 
 interface VideoTileProps {
-  video: VideoItem;
+  videoId: string;
+  name: string;
+  badge: string;
+  dateLabel: string;
   width: number;
-  onPress: (video: VideoItem) => void;
+  onPress: (videoId: string) => void;
 }
 
-function VideoTile({ video, width, onPress }: VideoTileProps) {
-  const { t } = useTranslation();
-  const handlePress = useCallback(() => onPress(video), [onPress, video]);
-  const badge =
-    video.duration > 0
-      ? formatDuration(video.duration, t)
-      : formatFileSize(video.size, t);
+function VideoTile({
+  videoId,
+  name,
+  badge,
+  dateLabel,
+  width,
+  onPress,
+}: VideoTileProps) {
+  const handlePress = useCallback(() => onPress(videoId), [onPress, videoId]);
 
   return (
     <Pressable
@@ -38,12 +40,15 @@ function VideoTile({ video, width, onPress }: VideoTileProps) {
           <Text style={styles.badgeText}>{badge}</Text>
         </View>
       </View>
-      <Text style={styles.name} numberOfLines={1} ellipsizeMode="middle">
-        {video.name}
-      </Text>
-      <Text style={styles.meta} numberOfLines={1}>
-        {formatDate(video.mtime, t)}
-      </Text>
+
+      <View style={styles.info}>
+        <Text style={styles.name} numberOfLines={1} ellipsizeMode="middle">
+          {name}
+        </Text>
+        <Text style={styles.meta} numberOfLines={1}>
+          {dateLabel}
+        </Text>
+      </View>
     </Pressable>
   );
 }
@@ -53,6 +58,7 @@ export default memo(VideoTile);
 const styles = StyleSheet.create({
   container: {
     marginBottom: 18,
+    gap: 7,
   },
   pressed: {
     opacity: 0.7,
@@ -60,6 +66,7 @@ const styles = StyleSheet.create({
   },
   thumb: {
     borderRadius: 12,
+    borderCurve: 'continuous',
     backgroundColor: '#141416',
     borderWidth: 1,
     borderColor: Colors.separator,
@@ -94,14 +101,15 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     fontVariant: ['tabular-nums'],
   },
+  info: {
+    gap: 2,
+  },
   name: {
-    marginTop: 7,
     fontSize: 13,
     fontWeight: '500',
     color: Colors.textPrimary,
   },
   meta: {
-    marginTop: 2,
     fontSize: 11,
     color: Colors.textSecondary,
   },

@@ -14,7 +14,7 @@ import { Colors } from '../theme/colors';
 import type { RootStackParamList } from '../types/navigation';
 import type { VideoItem } from '../types/video';
 import { useLibrary } from '../context/LibraryContext';
-import { formatFileSize } from '../utils/format';
+import { formatDate, formatDuration, formatFileSize } from '../utils/format';
 import VideoTile from '../components/VideoTile';
 import EmptyState from '../components/EmptyState';
 import { ChevronLeftIcon, RefreshIcon } from '../components/icons';
@@ -42,17 +42,28 @@ export default function FolderScreen({ route, navigation }: Props) {
   }, [navigation]);
 
   const handleVideoPress = useCallback(
-    (video: VideoItem) => {
-      navigation.navigate('Player', { folderId, videoId: video.id });
+    (videoId: string) => {
+      navigation.navigate('Player', { folderId, videoId });
     },
     [navigation, folderId],
   );
 
   const renderItem = useCallback(
     ({ item }: { item: VideoItem }) => (
-      <VideoTile video={item} width={itemWidth} onPress={handleVideoPress} />
+      <VideoTile
+        videoId={item.id}
+        name={item.name}
+        badge={
+          item.duration > 0
+            ? formatDuration(item.duration, t)
+            : formatFileSize(item.size, t)
+        }
+        dateLabel={formatDate(item.mtime, t)}
+        width={itemWidth}
+        onPress={handleVideoPress}
+      />
     ),
-    [itemWidth, handleVideoPress],
+    [itemWidth, handleVideoPress, t],
   );
 
   const keyExtractor = useCallback((item: VideoItem) => item.id, []);

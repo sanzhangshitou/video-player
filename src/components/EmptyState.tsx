@@ -165,6 +165,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 26,
     paddingVertical: 12,
     borderRadius: 22,
+    borderCurve: 'continuous',
   },
   pressed: {
     opacity: 0.75,
@@ -178,6 +179,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 10,
+    borderCurve: 'continuous',
     backgroundColor: Colors.surfaceElevated,
   },
   shimmerBar: {

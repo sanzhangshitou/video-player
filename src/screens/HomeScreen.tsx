@@ -15,6 +15,7 @@ import { Colors } from '../theme/colors';
 import type { VideoFolder } from '../types/video';
 import type { RootStackParamList } from '../types/navigation';
 import { useLibrary } from '../context/LibraryContext';
+import { formatFileSize } from '../utils/format';
 import FolderCard from '../components/FolderCard';
 import EmptyState from '../components/EmptyState';
 import { RefreshIcon } from '../components/icons';
@@ -36,17 +37,26 @@ export default function HomeScreen() {
   const itemWidth = (width - H_PADDING * 2 - GAP * (columns - 1)) / columns;
 
   const handleFolderPress = useCallback(
-    (folder: VideoFolder) => {
-      navigation.navigate('Folder', { folderId: folder.id });
+    (folderId: string) => {
+      navigation.navigate('Folder', { folderId });
     },
     [navigation],
   );
 
   const renderItem = useCallback(
     ({ item }: { item: VideoFolder }) => (
-      <FolderCard folder={item} width={itemWidth} onPress={handleFolderPress} />
+      <FolderCard
+        folderId={item.id}
+        name={item.name}
+        videoCount={item.videos.length}
+        meta={`${t('folder.videoCount', {
+          count: item.videos.length,
+        })} · ${formatFileSize(item.totalSize, t)}`}
+        width={itemWidth}
+        onPress={handleFolderPress}
+      />
     ),
-    [itemWidth, handleFolderPress],
+    [itemWidth, handleFolderPress, t],
   );
 
   const keyExtractor = useCallback((item: VideoFolder) => item.id, []);

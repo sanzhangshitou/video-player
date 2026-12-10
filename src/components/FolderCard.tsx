@@ -1,20 +1,26 @@
 import { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useTranslation } from 'react-i18next';
-import type { VideoFolder } from '../types/video';
 import { Colors } from '../theme/colors';
-import { formatFileSize } from '../utils/format';
 import { FolderIcon } from './icons';
 
 interface FolderCardProps {
-  folder: VideoFolder;
+  folderId: string;
+  name: string;
+  videoCount: number;
+  meta: string;
   width: number;
-  onPress: (folder: VideoFolder) => void;
+  onPress: (folderId: string) => void;
 }
 
-function FolderCard({ folder, width, onPress }: FolderCardProps) {
-  const { t } = useTranslation();
-  const handlePress = useCallback(() => onPress(folder), [onPress, folder]);
+function FolderCard({
+  folderId,
+  name,
+  videoCount,
+  meta,
+  width,
+  onPress,
+}: FolderCardProps) {
+  const handlePress = useCallback(() => onPress(folderId), [onPress, folderId]);
 
   return (
     <Pressable
@@ -30,16 +36,18 @@ function FolderCard({ folder, width, onPress }: FolderCardProps) {
         <View style={styles.glow} />
         <FolderIcon size={44} color={Colors.textSecondary} />
         <View style={styles.badge}>
-          <Text style={styles.badgeText}>{folder.videos.length}</Text>
+          <Text style={styles.badgeText}>{videoCount}</Text>
         </View>
       </View>
-      <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
-        {folder.name}
-      </Text>
-      <Text style={styles.meta} numberOfLines={1}>
-        {t('folder.videoCount', { count: folder.videos.length })} ·{' '}
-        {formatFileSize(folder.totalSize, t)}
-      </Text>
+
+      <View style={styles.info}>
+        <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
+          {name}
+        </Text>
+        <Text style={styles.meta} numberOfLines={1}>
+          {meta}
+        </Text>
+      </View>
     </Pressable>
   );
 }
@@ -49,6 +57,7 @@ export default memo(FolderCard);
 const styles = StyleSheet.create({
   container: {
     marginBottom: 20,
+    gap: 10,
   },
   pressed: {
     opacity: 0.72,
@@ -56,6 +65,7 @@ const styles = StyleSheet.create({
   },
   cover: {
     borderRadius: 18,
+    borderCurve: 'continuous',
     backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.separator,
@@ -90,15 +100,16 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     fontVariant: ['tabular-nums'],
   },
+  info: {
+    gap: 3,
+  },
   name: {
-    marginTop: 10,
     fontSize: 15,
     fontWeight: '600',
     color: Colors.textPrimary,
     letterSpacing: -0.2,
   },
   meta: {
-    marginTop: 3,
     fontSize: 12,
     color: Colors.textSecondary,
   },

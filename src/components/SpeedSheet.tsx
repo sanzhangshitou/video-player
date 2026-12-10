@@ -138,6 +138,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.sheetBackground,
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
+    borderCurve: 'continuous',
     borderTopWidth: 1,
     borderColor: Colors.controlBorder,
     paddingTop: 10,

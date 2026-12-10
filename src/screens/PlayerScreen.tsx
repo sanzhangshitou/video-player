@@ -35,7 +35,10 @@ export default function PlayerScreen({ route, navigation }: Props) {
 
   const folder = getFolder(folderId);
   const videos = useMemo<VideoItem[]>(() => folder?.videos ?? [], [folder]);
-  const index = videos.findIndex(item => item.id === videoId);
+  const index = useMemo(
+    () => videos.findIndex(item => item.id === videoId),
+    [videos, videoId],
+  );
   const video = index >= 0 ? videos[index] : undefined;
 
   const playback = useVideoPlayback(video?.id ?? '');
@@ -245,7 +248,7 @@ export default function PlayerScreen({ route, navigation }: Props) {
             )}
             <View style={styles.hudTrack}>
               <View
-                style={[styles.hudFill, { width: hud.value * HUD_TRACK_WIDTH }]}
+                style={[styles.hudFill, { transform: [{ scaleX: hud.value }] }]}
               />
             </View>
             <Text style={styles.hudText}>{hudPercent}</Text>
@@ -338,6 +341,7 @@ const styles = StyleSheet.create({
     height: 36,
     paddingHorizontal: 12,
     borderRadius: 12,
+    borderCurve: 'continuous',
     backgroundColor: 'rgba(0,0,0,0.62)',
     borderWidth: 1,
     borderColor: Colors.controlBorder,
@@ -351,9 +355,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   hudFill: {
+    width: HUD_TRACK_WIDTH,
     height: 4,
     borderRadius: 2,
     backgroundColor: Colors.textPrimary,
+    transformOrigin: 'left',
   },
   hudText: {
     minWidth: 26,
@@ -403,6 +409,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 22,
+    borderCurve: 'continuous',
   },
   primaryButtonText: {
     fontSize: 15,
@@ -416,6 +423,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 22,
+    borderCurve: 'continuous',
   },
   secondaryButtonText: {
     fontSize: 15,

@@ -1,5 +1,18 @@
 import type { TFunction } from 'i18next';
 
+let shortDateFormatter: Intl.DateTimeFormat | null = null;
+
+function getShortDateFormatter(): Intl.DateTimeFormat {
+  if (!shortDateFormatter) {
+    shortDateFormatter = new Intl.DateTimeFormat(undefined, {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  }
+  return shortDateFormatter;
+}
+
 export function formatDuration(seconds: number, t?: TFunction): string {
   if (!seconds || seconds <= 0 || !isFinite(seconds)) {
     return t?.('format.durationFallback') ?? '--:--';
@@ -43,11 +56,7 @@ export function formatDate(date: Date, t?: TFunction): string {
   const days = Math.floor(hours / 24);
 
   if (days > 30) {
-    return date.toLocaleDateString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
+    return getShortDateFormatter().format(date);
   }
   if (days > 0) {
     return (
