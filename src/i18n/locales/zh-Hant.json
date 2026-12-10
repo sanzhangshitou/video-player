@@ -1,6 +1,10 @@
 {
   "home": {
-    "title": "影片",
+    "title": "媒體庫",
+    "summary": "{{videos}} 部影片 · {{folders}} 個資料夾",
+    "scanning": "正在掃描…"
+  },
+  "folder": {
     "videoCount_other": "{{count}} 部影片"
   },
   "player": {
@@ -9,7 +13,20 @@
     "retry": "重試",
     "goBack": "返回",
     "skipBack": "後退10秒",
-    "skipForward": "快進10秒"
+    "skipForward": "快進10秒",
+    "speed": "播放倍速",
+    "speedTitle": "播放速度",
+    "speedNormal": "正常",
+    "volume": "音量",
+    "aspectFill": "填滿螢幕",
+    "aspectFit": "符合螢幕",
+    "replay": "重播",
+    "previous": "上一部影片",
+    "next": "下一部影片",
+    "play": "播放",
+    "pause": "暫停",
+    "back": "返回",
+    "seek": "進度"
   },
   "empty": {
     "permissionTitle": "需要儲存權限",

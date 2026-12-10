@@ -20,13 +20,19 @@ const mockT = jest.fn((key: string, options?: Record<string, unknown>) => {
     return 'Just now';
   }
   if (key === 'format.minAgo') {
-    return `${options?.count} min${(options?.count as number) > 1 ? 's' : ''} ago`;
+    return `${options?.count} min${
+      (options?.count as number) > 1 ? 's' : ''
+    } ago`;
   }
   if (key === 'format.hourAgo') {
-    return `${options?.count} hour${(options?.count as number) > 1 ? 's' : ''} ago`;
+    return `${options?.count} hour${
+      (options?.count as number) > 1 ? 's' : ''
+    } ago`;
   }
   if (key === 'format.dayAgo') {
-    return `${options?.count} day${(options?.count as number) > 1 ? 's' : ''} ago`;
+    return `${options?.count} day${
+      (options?.count as number) > 1 ? 's' : ''
+    } ago`;
   }
   return '';
 }) as unknown as TFunction;

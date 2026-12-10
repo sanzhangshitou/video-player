@@ -1,21 +1,26 @@
 export const Colors = {
   background: '#000000',
-  surface: '#0D0D0D',
-  surfaceElevated: '#1A1A1A',
+  surface: '#1C1C1E',
+  surfaceElevated: '#2C2C2E',
+  surfaceHighlight: '#3A3A3C',
 
-  accent: '#0EA5E9',
-  accentMuted: 'rgba(14, 165, 233, 0.15)',
+  accent: '#0A84FF',
+  accentMuted: 'rgba(10, 132, 255, 0.16)',
 
   textPrimary: '#FFFFFF',
-  textSecondary: 'rgba(255,255,255,0.6)',
-  textTertiary: 'rgba(255,255,255,0.4)',
+  textSecondary: 'rgba(235, 235, 245, 0.6)',
+  textTertiary: 'rgba(235, 235, 245, 0.35)',
 
-  controlBackground: 'rgba(0,0,0,0.55)',
-  controlBorder: 'rgba(255,255,255,0.06)',
+  controlBackground: 'rgba(0, 0, 0, 0.45)',
+  controlBorder: 'rgba(255, 255, 255, 0.12)',
 
-  separator: 'rgba(255,255,255,0.08)',
-  error: '#EF4444',
+  separator: 'rgba(84, 84, 88, 0.5)',
+  error: '#FF453A',
 
-  overlayTop: 'rgba(0,0,0,0.4)',
-  overlayBottom: 'rgba(0,0,0,0.55)',
+  overlayTop: 'rgba(0, 0, 0, 0.45)',
+  overlayBottom: 'rgba(0, 0, 0, 0.72)',
+
+  sheetBackground: '#1C1C1E',
+  white: '#FFFFFF',
+  black: '#000000',
 } as const;

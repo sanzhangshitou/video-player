@@ -29,7 +29,9 @@ export function formatFileSize(bytes: number, t?: TFunction): string {
     (Array.isArray(units) ? units.length : 5) - 1,
   );
 
-  return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)} ${Array.isArray(units) ? units[i] : '?'}`;
+  return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)} ${
+    Array.isArray(units) ? units[i] : '?'
+  }`;
 }
 
 export function formatDate(date: Date, t?: TFunction): string {
@@ -48,13 +50,22 @@ export function formatDate(date: Date, t?: TFunction): string {
     });
   }
   if (days > 0) {
-    return t?.('format.dayAgo', { count: days }) ?? `${days} day${days > 1 ? 's' : ''} ago`;
+    return (
+      t?.('format.dayAgo', { count: days }) ??
+      `${days} day${days > 1 ? 's' : ''} ago`
+    );
   }
   if (hours > 0) {
-    return t?.('format.hourAgo', { count: hours }) ?? `${hours} hour${hours > 1 ? 's' : ''} ago`;
+    return (
+      t?.('format.hourAgo', { count: hours }) ??
+      `${hours} hour${hours > 1 ? 's' : ''} ago`
+    );
   }
   if (minutes > 0) {
-    return t?.('format.minAgo', { count: minutes }) ?? `${minutes} min${minutes > 1 ? 's' : ''} ago`;
+    return (
+      t?.('format.minAgo', { count: minutes }) ??
+      `${minutes} min${minutes > 1 ? 's' : ''} ago`
+    );
   }
   return t?.('format.justNow') ?? 'Just now';
 }

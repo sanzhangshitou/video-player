@@ -1,6 +1,10 @@
 {
   "home": {
-    "title": "動画",
+    "title": "ライブラリ",
+    "summary": "{{videos}} 本の動画 · {{folders}} 個のフォルダ",
+    "scanning": "スキャン中…"
+  },
+  "folder": {
     "videoCount_other": "{{count}} 本の動画"
   },
   "player": {
@@ -9,7 +13,20 @@
     "retry": "再試行",
     "goBack": "戻る",
     "skipBack": "10秒戻る",
-    "skipForward": "10秒進む"
+    "skipForward": "10秒進む",
+    "speed": "再生速度",
+    "speedTitle": "再生速度",
+    "speedNormal": "標準",
+    "volume": "音量",
+    "aspectFill": "画面いっぱいに表示",
+    "aspectFit": "全体を表示",
+    "replay": "リプレイ",
+    "previous": "前の動画",
+    "next": "次の動画",
+    "play": "再生",
+    "pause": "一時停止",
+    "back": "戻る",
+    "seek": "シーク"
   },
   "empty": {
     "permissionTitle": "ストレージ権限が必要です",

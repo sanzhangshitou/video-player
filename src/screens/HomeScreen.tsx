@@ -1,86 +1,101 @@
 import { useCallback } from 'react';
 import {
   FlatList,
+  Pressable,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import { Colors } from '../theme/colors';
-import { VideoItem } from '../types/video';
-import { RootStackParamList } from '../types/navigation';
-import { useLocalVideos } from '../hooks/useLocalVideos';
-import VideoCard from '../components/VideoCard';
+import type { VideoFolder } from '../types/video';
+import type { RootStackParamList } from '../types/navigation';
+import { useLibrary } from '../context/LibraryContext';
+import FolderCard from '../components/FolderCard';
 import EmptyState from '../components/EmptyState';
+import { RefreshIcon } from '../components/icons';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
+
+const H_PADDING = 18;
+const GAP = 14;
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
-  const { videos, loading, permissionGranted, refresh } = useLocalVideos();
+  const { folders, totalVideos, loading, permissionGranted, refresh } =
+    useLibrary();
   const { t } = useTranslation();
+  const { width } = useWindowDimensions();
 
-  const handleVideoPress = useCallback(
-    (video: VideoItem) => {
-      navigation.navigate('Player', { video });
+  const columns = width >= 700 ? 3 : 2;
+  const itemWidth = (width - H_PADDING * 2 - GAP * (columns - 1)) / columns;
+
+  const handleFolderPress = useCallback(
+    (folder: VideoFolder) => {
+      navigation.navigate('Folder', { folderId: folder.id });
     },
     [navigation],
   );
 
   const renderItem = useCallback(
-    ({ item }: { item: VideoItem }) => (
-      <VideoCard video={item} onPress={handleVideoPress} />
+    ({ item }: { item: VideoFolder }) => (
+      <FolderCard folder={item} width={itemWidth} onPress={handleFolderPress} />
     ),
-    [handleVideoPress],
+    [itemWidth, handleFolderPress],
   );
 
-  const keyExtractor = useCallback((item: VideoItem) => item.id, []);
+  const keyExtractor = useCallback((item: VideoFolder) => item.id, []);
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.header}>
-        <View>
+        <View style={styles.headerText}>
           <Text style={styles.headerTitle}>{t('home.title')}</Text>
-          {!loading && (
-            <Text style={styles.headerSubtitle}>
-              {t('home.videoCount', { count: videos.length })}
-            </Text>
-          )}
+          <Text style={styles.headerSubtitle}>
+            {loading
+              ? t('home.scanning')
+              : t('home.summary', {
+                  videos: totalVideos,
+                  folders: folders.length,
+                })}
+          </Text>
         </View>
-        <TouchableOpacity
+        <Pressable
           onPress={refresh}
-          style={styles.refreshButton}
-          activeOpacity={0.7}
+          style={({ pressed }) => [
+            styles.refreshButton,
+            pressed && styles.pressed,
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel={t('empty.scanAgain')}
         >
-          <Text style={styles.refreshIcon}>⟳</Text>
-        </TouchableOpacity>
+          <RefreshIcon size={17} color={Colors.textSecondary} />
+        </Pressable>
       </View>
 
       <FlatList
-        data={videos}
+        key={`home-grid-${columns}`}
+        data={folders}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
+        numColumns={columns}
+        columnWrapperStyle={styles.column}
         contentContainerStyle={[
           styles.listContent,
-          videos.length === 0 && styles.listContentEmpty,
-          { paddingBottom: insets.bottom + 16 },
+          folders.length === 0 && styles.listContentEmpty,
+          { paddingBottom: insets.bottom + 24 },
         ]}
         showsVerticalScrollIndicator={false}
         refreshing={loading}
         onRefresh={refresh}
-        getItemLayout={(_, index) => ({
-          length: 98,
-          offset: 98 * index,
-          index,
-        })}
         maxToRenderPerBatch={8}
         windowSize={5}
-        removeClippedSubviews={true}
+        removeClippedSubviews
         initialNumToRender={6}
         ListEmptyComponent={
           <EmptyState
@@ -103,41 +118,47 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
-    paddingHorizontal: 20,
-    paddingBottom: 14,
-    paddingTop: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.separator,
+    paddingHorizontal: H_PADDING,
+    paddingTop: 10,
+    paddingBottom: 16,
+  },
+  headerText: {
+    flex: 1,
+    marginRight: 12,
   },
   headerTitle: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: '700',
     color: Colors.textPrimary,
-    letterSpacing: -0.5,
+    letterSpacing: -0.6,
   },
   headerSubtitle: {
     fontSize: 13,
     color: Colors.textSecondary,
-    marginTop: 2,
+    marginTop: 3,
   },
   refreshButton: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: Colors.surfaceElevated,
+    backgroundColor: Colors.surface,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
     borderColor: Colors.separator,
   },
-  refreshIcon: {
-    fontSize: 20,
-    color: Colors.textSecondary,
+  pressed: {
+    opacity: 0.6,
   },
   listContent: {
-    paddingTop: 8,
+    paddingHorizontal: H_PADDING,
+    paddingTop: 2,
   },
   listContentEmpty: {
-    flex: 1,
+    flexGrow: 1,
+    paddingHorizontal: 0,
+  },
+  column: {
+    gap: GAP,
   },
 });

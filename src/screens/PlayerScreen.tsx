@@ -1,110 +1,287 @@
-import { useCallback } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Video from 'react-native-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types/navigation';
+import type { VideoItem } from '../types/video';
 import { Colors } from '../theme/colors';
 import PlayerControls from '../components/PlayerControls';
+import SpeedSheet from '../components/SpeedSheet';
+import { SeekStepIcon, SpeakerIcon, SunIcon } from '../components/icons';
 import { useVideoPlayback } from '../hooks/useVideoPlayback';
+import { usePlayerGestures } from '../hooks/usePlayerGestures';
+import { useLibrary } from '../context/LibraryContext';
 import { encodeFilePath } from '../utils/format';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Player'>;
 
+const HUD_TRACK_WIDTH = 96;
+
 export default function PlayerScreen({ route, navigation }: Props) {
-  const { video } = route.params;
+  const { folderId, videoId } = route.params;
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+  const { width, height } = useWindowDimensions();
+  const { getFolder } = useLibrary();
 
-  const {
-    videoRef,
-    isPlaying,
-    currentTime,
-    duration,
-    controlsVisible,
-    hasError,
-    toggleControls,
-    handleLoad,
-    handleProgress,
-    handleEnd,
-    handleError,
-    handlePlayPause,
-    handleSeek,
-    retry,
-    progressUpdateInterval,
-  } = useVideoPlayback();
+  const folder = getFolder(folderId);
+  const videos = useMemo<VideoItem[]>(() => folder?.videos ?? [], [folder]);
+  const index = videos.findIndex(item => item.id === videoId);
+  const video = index >= 0 ? videos[index] : undefined;
+
+  const playback = useVideoPlayback(video?.id ?? '');
+  const [brightness, setBrightness] = useState(1);
+  const [speedVisible, setSpeedVisible] = useState(false);
+
+  const videoPath = video?.path ?? '';
+  const videoSource = useMemo(
+    () => ({ uri: encodeFilePath(videoPath) }),
+    [videoPath],
+  );
 
   const handleBack = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
 
-  const handleRetry = useCallback(() => {
-    retry();
-  }, [retry]);
+  const { currentTime, duration, handleSeek, showControls, setRate } = playback;
 
-  if (hasError) {
+  const handleSeekBy = useCallback(
+    (delta: number) => {
+      handleSeek(Math.min(duration, Math.max(0, currentTime + delta)));
+    },
+    [handleSeek, duration, currentTime],
+  );
+
+  const { panHandlers, handleTap, hud, seekFeedback } = usePlayerGestures({
+    width,
+    height,
+    brightness,
+    volume: playback.volume,
+    onBrightnessChange: setBrightness,
+    onVolumeChange: playback.setVolume,
+    onSeekBy: handleSeekBy,
+    onToggleControls: playback.toggleControls,
+    onPlayPause: playback.handlePlayPause,
+  });
+
+  const goToOffset = useCallback(
+    (offset: number) => {
+      const target = videos[index + offset];
+      if (!target) {
+        return;
+      }
+      navigation.setParams({ videoId: target.id });
+    },
+    [videos, index, navigation],
+  );
+
+  const handlePrev = useCallback(() => goToOffset(-1), [goToOffset]);
+  const handleNext = useCallback(() => goToOffset(1), [goToOffset]);
+
+  const handleOpenSpeed = useCallback(() => {
+    showControls();
+    setSpeedVisible(true);
+  }, [showControls]);
+
+  const handleCloseSpeed = useCallback(() => {
+    setSpeedVisible(false);
+    showControls();
+  }, [showControls]);
+
+  const handleSelectRate = useCallback(
+    (rate: number) => {
+      setRate(rate);
+      setSpeedVisible(false);
+      showControls();
+    },
+    [setRate, showControls],
+  );
+
+  if (!video) {
     return (
-      <View style={[styles.container, styles.errorContainer]}>
-        <Text style={styles.errorIcon} accessibilityLabel={t('player.playbackError')}>
-          ⚠
-        </Text>
+      <View style={[styles.container, styles.centered]}>
+        <View style={styles.errorIcon}>
+          <Text style={styles.errorMark}>!</Text>
+        </View>
+        <Text style={styles.errorTitle}>{t('empty.noVideosTitle')}</Text>
+        <Pressable
+          onPress={handleBack}
+          style={({ pressed }) => [
+            styles.primaryButton,
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={styles.primaryButtonText}>{t('player.goBack')}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (playback.hasError) {
+    return (
+      <View style={[styles.container, styles.centered]}>
+        <View style={styles.errorIcon}>
+          <Text style={styles.errorMark}>!</Text>
+        </View>
         <Text style={styles.errorTitle}>{t('player.playbackError')}</Text>
         <Text style={styles.errorMessage}>
           {t('player.errorMessage', { name: video.name })}
         </Text>
         <View style={styles.errorActions}>
-          <Pressable onPress={handleRetry} style={styles.retryButton}>
-            <Text style={styles.retryText}>{t('player.retry')}</Text>
+          <Pressable
+            onPress={playback.retry}
+            style={({ pressed }) => [
+              styles.primaryButton,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text style={styles.primaryButtonText}>{t('player.retry')}</Text>
           </Pressable>
-          <Pressable onPress={handleBack}>
-            <Text style={styles.backLink}>{t('player.goBack')}</Text>
+          <Pressable
+            onPress={handleBack}
+            style={({ pressed }) => [
+              styles.secondaryButton,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text style={styles.secondaryButtonText}>{t('player.goBack')}</Text>
           </Pressable>
         </View>
       </View>
     );
   }
 
-  const videoUri = encodeFilePath(video.path);
+  const hudPercent = hud ? Math.round(hud.value * 100) : 0;
 
   return (
     <View style={styles.container}>
       <Video
-        ref={videoRef}
-        source={{ uri: videoUri }}
-        style={styles.video}
-        paused={!isPlaying}
-        resizeMode="contain"
+        ref={playback.videoRef}
+        source={videoSource}
+        style={StyleSheet.absoluteFill}
+        paused={!playback.isPlaying}
+        resizeMode={playback.resizeMode}
+        rate={playback.rate}
+        volume={playback.volume}
         controls={false}
-        onLoad={handleLoad}
-        onProgress={handleProgress}
-        onEnd={handleEnd}
-        onError={handleError}
-        progressUpdateInterval={progressUpdateInterval}
+        ignoreSilentSwitch="ignore"
+        onLoad={playback.handleLoad}
+        onProgress={playback.handleProgress}
+        onEnd={playback.handleEnd}
+        onError={playback.handleError}
+        onBuffer={playback.handleBuffer}
+        progressUpdateInterval={playback.progressUpdateInterval}
       />
 
       <View
+        pointerEvents="none"
         style={[
-          styles.controlsContainer,
-          {
-            paddingTop: insets.top,
-            paddingBottom: insets.bottom,
-          },
+          StyleSheet.absoluteFill,
+          styles.dim,
+          { opacity: 1 - brightness },
         ]}
-        pointerEvents="box-none"
-      >
+      />
+
+      <View style={StyleSheet.absoluteFill} {...panHandlers}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={handleTap}
+          accessible={false}
+        />
+
+        {playback.buffering && playback.isPlaying && (
+          <View style={styles.buffering} pointerEvents="none">
+            <ActivityIndicator color={Colors.textPrimary} />
+          </View>
+        )}
+
+        {seekFeedback !== null && (
+          <View
+            style={[
+              styles.seekFeedback,
+              seekFeedback === 'back'
+                ? styles.seekFeedbackLeft
+                : styles.seekFeedbackRight,
+            ]}
+            pointerEvents="none"
+          >
+            <View style={styles.seekCircle}>
+              <SeekStepIcon
+                direction={seekFeedback}
+                size={30}
+                color={Colors.textPrimary}
+              />
+            </View>
+            <Text style={styles.seekFeedbackText}>
+              {seekFeedback === 'back'
+                ? t('player.skipBack')
+                : t('player.skipForward')}
+            </Text>
+          </View>
+        )}
+
+        {hud && (
+          <View
+            style={[styles.hud, { top: insets.top + 58 }]}
+            pointerEvents="none"
+          >
+            {hud.type === 'brightness' ? (
+              <SunIcon size={17} color={Colors.textPrimary} />
+            ) : (
+              <SpeakerIcon
+                size={17}
+                color={Colors.textPrimary}
+                muted={hud.value === 0}
+              />
+            )}
+            <View style={styles.hudTrack}>
+              <View
+                style={[styles.hudFill, { width: hud.value * HUD_TRACK_WIDTH }]}
+              />
+            </View>
+            <Text style={styles.hudText}>{hudPercent}</Text>
+          </View>
+        )}
+
         <PlayerControls
           title={video.name}
-          isPlaying={isPlaying}
-          currentTime={currentTime}
-          duration={duration}
-          onPlayPause={handlePlayPause}
-          onSeek={handleSeek}
+          isPlaying={playback.isPlaying}
+          currentTime={playback.currentTime}
+          duration={playback.duration}
+          rate={playback.rate}
+          volume={playback.volume}
+          ended={playback.ended}
+          visible={playback.controlsVisible}
+          hasPrev={index > 0}
+          hasNext={index >= 0 && index < videos.length - 1}
+          resizeMode={playback.resizeMode}
           onBack={handleBack}
-          visible={controlsVisible}
-          onToggleVisible={toggleControls}
+          onPlayPause={playback.handlePlayPause}
+          onSeek={playback.handleSeek}
+          onPrev={handlePrev}
+          onNext={handleNext}
+          onSpeed={handleOpenSpeed}
+          onToggleMute={playback.toggleMute}
+          onToggleResizeMode={playback.toggleResizeMode}
+          onInteraction={showControls}
         />
       </View>
+
+      <SpeedSheet
+        visible={speedVisible}
+        rate={playback.rate}
+        onSelect={handleSelectRate}
+        onClose={handleCloseSpeed}
+      />
     </View>
   );
 }
@@ -114,53 +291,138 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  video: {
-    ...StyleSheet.absoluteFill,
-  },
-  controlsContainer: {
-    ...StyleSheet.absoluteFill,
-  },
-  errorContainer: {
-    justifyContent: 'center',
+  centered: {
     alignItems: 'center',
-    paddingHorizontal: 32,
+    justifyContent: 'center',
+    paddingHorizontal: 36,
   },
-  errorIcon: {
-    fontSize: 48,
-    marginBottom: 16,
+  dim: {
+    backgroundColor: Colors.black,
   },
-  errorTitle: {
-    fontSize: 20,
+  buffering: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  seekFeedback: {
+    position: 'absolute',
+    top: '38%',
+    width: '26%',
+    alignItems: 'center',
+  },
+  seekFeedbackLeft: {
+    left: '12%',
+  },
+  seekFeedbackRight: {
+    right: '12%',
+  },
+  seekCircle: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  seekFeedbackText: {
+    marginTop: 8,
+    fontSize: 12,
     fontWeight: '600',
     color: Colors.textPrimary,
+  },
+  hud: {
+    position: 'absolute',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 36,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: 'rgba(0,0,0,0.62)',
+    borderWidth: 1,
+    borderColor: Colors.controlBorder,
+    gap: 9,
+  },
+  hudTrack: {
+    width: HUD_TRACK_WIDTH,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(255,255,255,0.24)',
+    overflow: 'hidden',
+  },
+  hudFill: {
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: Colors.textPrimary,
+  },
+  hudText: {
+    minWidth: 26,
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.textPrimary,
+    fontVariant: ['tabular-nums'],
+    textAlign: 'right',
+  },
+  errorIcon: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.separator,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 22,
+  },
+  errorMark: {
+    fontSize: 34,
+    fontWeight: '700',
+    color: Colors.error,
+  },
+  errorTitle: {
+    fontSize: 19,
+    fontWeight: '600',
+    color: Colors.textPrimary,
+    textAlign: 'center',
     marginBottom: 10,
   },
   errorMessage: {
     fontSize: 14,
     color: Colors.textSecondary,
     textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: 28,
+    lineHeight: 21,
+    marginBottom: 26,
   },
   errorActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 24,
+    gap: 12,
   },
-  retryButton: {
+  primaryButton: {
     backgroundColor: Colors.accent,
     paddingHorizontal: 24,
     paddingVertical: 12,
-    borderRadius: 20,
+    borderRadius: 22,
   },
-  retryText: {
+  primaryButtonText: {
     fontSize: 15,
     fontWeight: '600',
     color: Colors.textPrimary,
   },
-  backLink: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: Colors.accent,
+  secondaryButton: {
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.separator,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 22,
+  },
+  secondaryButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: Colors.textPrimary,
+  },
+  pressed: {
+    opacity: 0.7,
   },
 });

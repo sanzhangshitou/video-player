@@ -1,7 +1,11 @@
 {
   "home": {
-    "title": "동영상",
-    "videoCount_other": "{{count}}개의 동영상"
+    "title": "보관함",
+    "summary": "동영상 {{videos}}개 · 폴더 {{folders}}개",
+    "scanning": "검색 중…"
+  },
+  "folder": {
+    "videoCount_other": "동영상 {{count}}개"
   },
   "player": {
     "playbackError": "재생 오류",
@@ -9,7 +13,20 @@
     "retry": "재시도",
     "goBack": "뒤로",
     "skipBack": "10초 뒤로",
-    "skipForward": "10초 앞으로"
+    "skipForward": "10초 앞으로",
+    "speed": "재생 속도",
+    "speedTitle": "재생 속도",
+    "speedNormal": "기본",
+    "volume": "볼륨",
+    "aspectFill": "화면 채우기",
+    "aspectFit": "화면에 맞추기",
+    "replay": "다시 재생",
+    "previous": "이전 동영상",
+    "next": "다음 동영상",
+    "play": "재생",
+    "pause": "일시정지",
+    "back": "뒤로",
+    "seek": "탐색"
   },
   "empty": {
     "permissionTitle": "저장소 권한 필요",

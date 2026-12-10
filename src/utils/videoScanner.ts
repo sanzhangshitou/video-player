@@ -1,18 +1,23 @@
 import RNFS from 'react-native-fs';
 import { Platform } from 'react-native';
-import { VideoItem } from '../types/video';
+import type { VideoFolder, VideoItem } from '../types/video';
 import { SUPPORTED_VIDEO_EXTENSIONS, MAX_SCAN_DEPTH } from '../theme/constants';
+import { buildVideoFolders, type ScanRoot } from './library';
 
-const SCAN_DIRECTORIES: Record<string, string[]> = {
-  android: [
-    `${RNFS.ExternalStorageDirectoryPath}/Movies`,
-    `${RNFS.ExternalStorageDirectoryPath}/DCIM`,
-    `${RNFS.ExternalStorageDirectoryPath}/Download`,
-    `${RNFS.ExternalStorageDirectoryPath}/Pictures`,
-    `${RNFS.ExternalStorageDirectoryPath}/Android/media`,
-  ],
-  ios: [RNFS.DocumentDirectoryPath],
-};
+function getScanRoots(): ScanRoot[] {
+  if (Platform.OS === 'android') {
+    const base = RNFS.ExternalStorageDirectoryPath;
+    return [
+      { path: `${base}/DCIM`, label: 'DCIM' },
+      { path: `${base}/Movies`, label: 'Movies' },
+      { path: `${base}/Download`, label: 'Downloads' },
+      { path: `${base}/Pictures`, label: 'Pictures' },
+      { path: `${base}/Android/media`, label: 'Media' },
+    ];
+  }
+
+  return [{ path: RNFS.DocumentDirectoryPath, label: 'Files' }];
+}
 
 async function scanDirectory(
   dirPath: string,
@@ -63,27 +68,20 @@ async function scanDirectory(
   }
 }
 
-export async function scanForVideos(): Promise<VideoItem[]> {
-  const dirs =
-    Platform.OS === 'android' ? SCAN_DIRECTORIES.android : SCAN_DIRECTORIES.ios;
-
-  if (!dirs) {
-    return [];
-  }
-
-  const allResults: VideoItem[] = [];
-
-  for (const dir of dirs) {
-    const dirResults = await scanDirectory(dir);
-    allResults.push(...dirResults);
-  }
-
+export async function scanVideoLibrary(): Promise<VideoFolder[]> {
+  const roots = getScanRoots();
   const seen = new Set<string>();
-  return allResults.filter(v => {
-    if (seen.has(v.path)) {
-      return false;
+  const videos: VideoItem[] = [];
+
+  for (const root of roots) {
+    const found = await scanDirectory(root.path);
+    for (const video of found) {
+      if (!seen.has(video.path)) {
+        seen.add(video.path);
+        videos.push(video);
+      }
     }
-    seen.add(v.path);
-    return true;
-  });
+  }
+
+  return buildVideoFolders(videos, roots);
 }

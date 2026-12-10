@@ -28,7 +28,10 @@ function getBestLanguage(): string {
       }
     }
   } catch (e) {
-    console.warn('[i18n] Failed to detect device language, falling back to zh-Hans:', e);
+    console.warn(
+      '[i18n] Failed to detect device language, falling back to zh-Hans:',
+      e,
+    );
   }
   return 'zh-Hans';
 }

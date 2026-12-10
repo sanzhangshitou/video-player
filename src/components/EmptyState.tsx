@@ -1,16 +1,17 @@
-import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
   Animated,
   Linking,
   Platform,
+  Pressable,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Colors } from '../theme/colors';
+import { LockIcon, VideoIcon } from './icons';
 
 interface EmptyStateProps {
   permissionGranted: boolean;
@@ -66,17 +67,23 @@ export default function EmptyState({
   if (loading) {
     const shimmerOpacity = shimmerAnim.interpolate({
       inputRange: [0, 1],
-      outputRange: [0.3, 0.7],
+      outputRange: [0.25, 0.6],
     });
 
     return (
       <View style={styles.container}>
-        <Animated.View style={[styles.shimmerIconContainer, { opacity: shimmerOpacity }]}>
+        <Animated.View style={[styles.iconCircle, { opacity: shimmerOpacity }]}>
           <View style={styles.shimmerIcon} />
         </Animated.View>
-        <Animated.View style={[styles.shimmerBar, { opacity: shimmerOpacity }]} />
         <Animated.View
-          style={[styles.shimmerBar, styles.shimmerShort, { opacity: shimmerOpacity }]}
+          style={[styles.shimmerBar, { opacity: shimmerOpacity }]}
+        />
+        <Animated.View
+          style={[
+            styles.shimmerBar,
+            styles.shimmerShort,
+            { opacity: shimmerOpacity },
+          ]}
         />
       </View>
     );
@@ -85,36 +92,36 @@ export default function EmptyState({
   if (!permissionGranted) {
     return (
       <View style={styles.container}>
-        <Text style={styles.emoji} accessibilityLabel={t('empty.permissionTitle')}>
-          🔐
-        </Text>
+        <View style={styles.iconCircle}>
+          <LockIcon size={34} color={Colors.textSecondary} />
+        </View>
         <Text style={styles.title}>{t('empty.permissionTitle')}</Text>
         <Text style={styles.subtitle}>{t('empty.permissionSubtitle')}</Text>
-        <TouchableOpacity
-          style={styles.button}
+        <Pressable
+          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
           onPress={handleOpenSettings}
-          activeOpacity={0.8}
+          accessibilityRole="button"
         >
           <Text style={styles.buttonText}>{t('empty.openSettings')}</Text>
-        </TouchableOpacity>
+        </Pressable>
       </View>
     );
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.emoji} accessibilityLabel={t('empty.noVideosTitle')}>
-        🎬
-      </Text>
+      <View style={styles.iconCircle}>
+        <VideoIcon size={36} color={Colors.textSecondary} />
+      </View>
       <Text style={styles.title}>{t('empty.noVideosTitle')}</Text>
       <Text style={styles.subtitle}>{t('empty.noVideosSubtitle')}</Text>
-      <TouchableOpacity
-        style={styles.button}
+      <Pressable
+        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         onPress={onRefresh}
-        activeOpacity={0.8}
+        accessibilityRole="button"
       >
         <Text style={styles.buttonText}>{t('empty.scanAgain')}</Text>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 }
@@ -124,51 +131,59 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 32,
+    paddingHorizontal: 40,
     paddingBottom: 80,
   },
-  emoji: {
-    fontSize: 64,
-    marginBottom: 20,
+  iconCircle: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.separator,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 22,
   },
   title: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '600',
     color: Colors.textPrimary,
     textAlign: 'center',
-    marginBottom: 10,
+    marginBottom: 8,
+    letterSpacing: -0.2,
   },
   subtitle: {
     fontSize: 14,
     color: Colors.textSecondary,
     textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: 28,
+    lineHeight: 21,
+    marginBottom: 26,
   },
   button: {
     backgroundColor: Colors.accent,
-    paddingHorizontal: 28,
-    paddingVertical: 13,
-    borderRadius: 24,
+    paddingHorizontal: 26,
+    paddingVertical: 12,
+    borderRadius: 22,
+  },
+  pressed: {
+    opacity: 0.75,
   },
   buttonText: {
     color: Colors.textPrimary,
     fontSize: 15,
     fontWeight: '600',
   },
-  shimmerIconContainer: {
-    marginBottom: 20,
-  },
   shimmerIcon: {
-    width: 80,
-    height: 80,
+    width: 40,
+    height: 40,
+    borderRadius: 10,
     backgroundColor: Colors.surfaceElevated,
-    borderRadius: 16,
   },
   shimmerBar: {
-    height: 14,
+    height: 13,
     width: 200,
-    backgroundColor: Colors.surfaceElevated,
+    backgroundColor: Colors.surface,
     borderRadius: 7,
     marginTop: 8,
   },

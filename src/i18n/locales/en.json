@@ -1,6 +1,10 @@
 {
   "home": {
-    "title": "Videos",
+    "title": "Library",
+    "summary": "{{videos}} videos · {{folders}} folders",
+    "scanning": "Scanning…"
+  },
+  "folder": {
     "videoCount_one": "{{count}} video",
     "videoCount_other": "{{count}} videos"
   },
@@ -10,7 +14,20 @@
     "retry": "Retry",
     "goBack": "Go Back",
     "skipBack": "-10s",
-    "skipForward": "+10s"
+    "skipForward": "+10s",
+    "speed": "Playback speed",
+    "speedTitle": "Playback Speed",
+    "speedNormal": "Normal",
+    "volume": "Volume",
+    "aspectFill": "Fill screen",
+    "aspectFit": "Fit to screen",
+    "replay": "Replay",
+    "previous": "Previous video",
+    "next": "Next video",
+    "play": "Play",
+    "pause": "Pause",
+    "back": "Back",
+    "seek": "Seek"
   },
   "empty": {
     "permissionTitle": "Storage Permission Needed",

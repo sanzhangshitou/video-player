@@ -7,3 +7,12 @@ export interface VideoItem {
   mtime: Date;
   extension: string;
 }
+
+export interface VideoFolder {
+  id: string;
+  name: string;
+  path: string;
+  videos: VideoItem[];
+  totalSize: number;
+  updatedAt: Date;
+}

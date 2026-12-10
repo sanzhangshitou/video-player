@@ -1,13 +1,13 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { VideoItem } from '../types/video';
+import type { VideoFolder } from '../types/video';
 import { requestStoragePermission } from '../utils/permissions';
-import { scanForVideos } from '../utils/videoScanner';
+import { scanVideoLibrary } from '../utils/videoScanner';
 import { useAppState } from './useAppState';
 
 export function useLocalVideos() {
-  const [videos, setVideos] = useState<VideoItem[]>([]);
+  const [folders, setFolders] = useState<VideoFolder[]>([]);
   const [loading, setLoading] = useState(true);
   const [permissionGranted, setPermissionGranted] = useState(false);
   const refreshGuard = useRef(false);
@@ -25,10 +25,10 @@ export function useLocalVideos() {
       const granted = await requestStoragePermission(tRef.current);
       setPermissionGranted(granted);
       if (granted) {
-        const found = await scanForVideos();
-        setVideos(found);
+        const found = await scanVideoLibrary();
+        setFolders(found);
       } else {
-        setVideos([]);
+        setFolders([]);
       }
     } finally {
       setLoading(false);
@@ -42,5 +42,10 @@ export function useLocalVideos() {
 
   useAppState(refresh);
 
-  return { videos, loading, permissionGranted, refresh };
+  const totalVideos = useMemo(
+    () => folders.reduce((sum, folder) => sum + folder.videos.length, 0),
+    [folders],
+  );
+
+  return { folders, totalVideos, loading, permissionGranted, refresh };
 }

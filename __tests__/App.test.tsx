@@ -18,8 +18,9 @@ import App from '../App';
 test('renders correctly', async () => {
   let tree: ReactTestRenderer.ReactTestRenderer;
 
-  await ReactTestRenderer.act(() => {
+  await ReactTestRenderer.act(async () => {
     tree = ReactTestRenderer.create(<App />);
+    await new Promise<void>(resolve => setTimeout(() => resolve(), 0));
   });
 
   expect(tree!).toBeDefined();

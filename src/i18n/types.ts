@@ -1,6 +1,10 @@
 export interface TranslationKeys {
   home: {
     title: string;
+    summary: string;
+    scanning: string;
+  };
+  folder: {
     videoCount_one?: string;
     videoCount_other: string;
   };
@@ -11,6 +15,19 @@ export interface TranslationKeys {
     goBack: string;
     skipBack: string;
     skipForward: string;
+    speed: string;
+    speedTitle: string;
+    speedNormal: string;
+    volume: string;
+    aspectFill: string;
+    aspectFit: string;
+    replay: string;
+    previous: string;
+    next: string;
+    play: string;
+    pause: string;
+    back: string;
+    seek: string;
   };
   empty: {
     permissionTitle: string;

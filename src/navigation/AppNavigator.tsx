@@ -1,6 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types/navigation';
 import HomeScreen from '../screens/HomeScreen';
+import FolderScreen from '../screens/FolderScreen';
 import PlayerScreen from '../screens/PlayerScreen';
 import { Colors } from '../theme/colors';
 
@@ -17,17 +18,20 @@ export default function AppNavigator() {
         statusBarTranslucent: true,
         navigationBarColor: Colors.background,
         navigationBarHidden: false,
+        orientation: 'portrait',
       }}
     >
       <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="Folder" component={FolderScreen} />
       <Stack.Screen
         name="Player"
         component={PlayerScreen}
         options={{
-          animation: 'slide_from_bottom',
+          animation: 'fade',
           orientation: 'all',
           statusBarHidden: true,
           navigationBarHidden: true,
+          gestureEnabled: false,
         }}
       />
     </Stack.Navigator>

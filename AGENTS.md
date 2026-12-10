@@ -7,7 +7,7 @@ Always run in this order — later steps depend on earlier ones passing:
 ```sh
 npm run lint          # ESLint
 npm tsc --noEmit      # TypeScript type checker (not a package.json script)
-npm test              # Jest (31 tests)
+npm test              # Jest (37 tests)
 ```
 
 Or as a chain:
@@ -31,7 +31,7 @@ npm run lint && npx tsc --noEmit && npm test
 |------|------|
 | `index.js` | AppRegistry entry — reads `app.json` `name` |
 | `App.tsx` | Root component — ErrorBoundary → I18nextProvider → SafeAreaProvider → NavigationContainer |
-| `src/navigation/AppNavigator.tsx` | Stack: Home → Player |
+| `src/navigation/AppNavigator.tsx` | Stack: Home → Folder → Player |
 
 ## Development workflow
 
@@ -77,7 +77,7 @@ npx jest --testPathPattern="format"
 - **Prettier:** single quotes, trailing commas, no arrow parens (`arrowParens: 'avoid'`)
 - **EditorConfig:** 2-space indent for JS/TS/JSON/MD, 4-space for `.kt`/`.kts`/`.gradle`/`.swift`, tabs for `.pbxproj`/`.xcscheme`
 - **TypeScript:** `strict: true` + `noUncheckedIndexedAccess: true` — no `any` without reason, handle potential `undefined` from array/record access
-- **All event handlers** in components use `useCallback` — this maintains stable props for `React.memo` (used on `VideoCard`)
+- **All event handlers** in components use `useCallback` — this maintains stable props for `React.memo` (used on `FolderCard` and `VideoTile`)
 - **No comments** in source code unless asked (project convention)
 - **No icon library** — play/pause/chevron icons are built with `View` borders
 
@@ -87,7 +87,9 @@ npx jest --testPathPattern="format"
 - `ErrorBoundary.tsx` is a class component that renders a `ErrorBoundaryView` function component to access `useTranslation()`.
 - `useVideoPlayback` hook encapsulates all video state/callbacks extracted from `PlayerScreen`.
 - `useAppState` hook is a thin wrapper around `AppState.addEventListener('change', …)`.
-- `VideoCard` is wrapped with `React.memo`.
+- `VideoTile` and `FolderCard` are wrapped with `React.memo`.
+- `LibraryContext` providers scan once at app root; screens read folders via `useLibrary()` and navigate with serializable string ids (`folderId`, `videoId`).
+- `PlayerScreen` gestures live in `usePlayerGestures`; brightness is a content dim overlay, volume maps to the video `volume` prop.
 
 ## File dependencies to safe-transpile
 
